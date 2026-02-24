@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CryptoLab KZ — Шифрлау және Дешифрлау</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121a33;
+      --muted:#9aa7c7;
+      --text:#eef2ff;
+      --accent:#7c5cff;
+      --accent2:#33d6a6;
+      --danger:#ff4d6d;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 18px 60px rgba(0,0,0,.45);
+      --radius:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      background:
+        radial-gradient(1200px 800px at 10% 10%, rgba(124,92,255,.22), transparent 55%),
+        radial-gradient(1000px 700px at 90% 20%, rgba(51,214,166,.18), transparent 52%),
+        radial-gradient(900px 700px at 50% 100%, rgba(255,77,109,.12), transparent 55%),
+        var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      line-height:1.45;
+    }
+    a{color:inherit}
+    .wrap{
+      max-width:1150px;
+      margin:0 auto;
+      padding:28px 18px 56px;
+    }
+    header{
+      display:flex;
+      gap:16px;
+      align-items:flex-start;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex; gap:12px; align-items:center;
+    }
+    .logo{
+      width:46px; height:46px;
+      border-radius:14px;
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(51,214,166,.85));
+      box-shadow: 0 12px 35px rgba(124,92,255,.25);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:-40%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.45), transparent 55%);
+      transform:rotate(20deg);
+    }
+    h1{
+      font-size:22px;
+      margin:0;
+      letter-spacing:.2px;
+    }
+    .subtitle{
+      color:var(--muted);
+      font-size:13.5px;
+      margin-top:2px;
+      max-width:720px;
+    }
+    .top-actions{
+      display:flex; gap:10px; align-items:center; flex-wrap:wrap;
+    }
+
+    .pill{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.04);
+      padding:8px 10px;
+      border-radius:999px;
+      color:var(--muted);
+      font-size:12.5px;
+      display:flex; gap:8px; align-items:center;
+    }
+    .pill b{color:var(--text); font-weight:650}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap:16px;
+      margin-top:14px;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr}
+    }
+    .card{
+      background:rgba(18,26,51,.88);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .head{
+      padding:14px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+    }
+    .head h2{
+      margin:0;
+      font-size:15px;
+      letter-spacing:.2px;
+    }
+    .head .hint{color:var(--muted); font-size:12.5px}
+    .body{padding:16px}
+    .row{display:grid; gap:10px; margin-bottom:12px}
+    .row.cols2{grid-template-columns:1fr 1fr}
+    @media (max-width: 700px){
+      .row.cols2{grid-template-columns:1fr}
+    }
+    label{
+      display:block;
+      color:var(--muted);
+      font-size:12.5px;
+      margin:0 0 6px;
+    }
+    textarea, input, select{
+      width:100%;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      padding:12px 12px;
+      font-size:14px;
+      outline:none;
+    }
+    textarea{min-height:140px; resize:vertical}
+    input[type="number"]{appearance:textfield}
+    .mono{font-family:var(--mono)}
+    .btnbar{display:flex; gap:10px; flex-wrap:wrap; margin-top:8px}
+    button{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:14px;
+      font-weight:650;
+      cursor:pointer;
+      transition: transform .05s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    button:hover{background:rgba(255,255,255,.10)}
+    button:active{transform: translateY(1px)}
+    .primary{
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(124,92,255,.70));
+      border-color: rgba(124,92,255,.65);
+    }
+    .primary:hover{background: linear-gradient(135deg, rgba(124,92,255,1), rgba(124,92,255,.78))}
+    .good{
+      background: linear-gradient(135deg, rgba(51,214,166,.92), rgba(51,214,166,.65));
+      border-color: rgba(51,214,166,.60);
+      color:#061116;
+    }
+    .danger{
+      background: linear-gradient(135deg, rgba(255,77,109,.90), rgba(255,77,109,.62));
+      border-color: rgba(255,77,109,.62);
+    }
+    .ghost{background:rgba(255,255,255,.03)}
+    .tiny{font-size:12.5px; font-weight:600; padding:8px 10px; border-radius:12px}
+
+    .status{
+      margin-top:10px;
+      font-size:12.5px;
+      color:var(--muted);
+      display:flex; gap:10px; align-items:flex-start;
+    }
+    .status .dot{
+      width:10px; height:10px; border-radius:999px;
+      margin-top:4px;
+      background: rgba(154,167,199,.45);
+      flex:0 0 auto;
+    }
+    .status.ok .dot{background: rgba(51,214,166,.85)}
+    .status.bad .dot{background: rgba(255,77,109,.85)}
+    .status.warn .dot{background: rgba(255,221,87,.85)}
+
+    .side-tabs{
+      display:flex; gap:8px; flex-wrap:wrap;
+      padding:10px 12px;
+      border-bottom:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+    }
+    .tab{
+      font-size:12.5px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      color:var(--muted);
+      cursor:pointer;
+      user-select:none;
+      background: rgba(255,255,255,.02);
+    }
+    .tab.active{
+      color:var(--text);
+      border-color: rgba(124,92,255,.55);
+      background: rgba(124,92,255,.18);
+    }
+    .panel{display:none}
+    .panel.active{display:block}
+    .note{
+      color:var(--muted);
+      font-size:12.5px;
+      background: rgba(255,255,255,.03);
+      border:1px dashed rgba(255,255,255,.15);
+      padding:10px 12px;
+      border-radius:14px;
+    }
+    .kpi{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width: 820px){
+      .kpi{grid-template-columns:1fr}
+    }
+    .kpi .box{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+      border-radius:16px;
+      padding:12px 12px;
+    }
+    .kpi .box .v{font-weight:750; font-size:16px}
+    .kpi .box .t{color:var(--muted); font-size:12.5px; margin-top:2px}
+    .footer{
+      margin-top:14px;
+      color:var(--muted);
+      font-size:12.5px;
+      text-align:center;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      font-size:12.5px;
+      margin-right:6px;
+      margin-top:6px;
+    }
+    .badge b{color:var(--text)}
+    .hr{height:1px; background:var(--border); margin:12px 0}
+    .small{font-size:12.5px; color:var(--muted)}
+    .warnbox{
+      border:1px solid rgba(255,221,87,.35);
+      background: rgba(255,221,87,.08);
+      padding:10px 12px;
+      border-radius:14px;
+      color: #fff4bf;
+      font-size:12.5px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>CryptoLab KZ — Шифрлау және Дешифрлау зертханасы</h1>
+          <div class="subtitle">
+            Бір беттен тұратын интерактивті құрал: классикалық (Цезарь, Виженер), кодтау (Base64),
+            және нақты криптография (AES-GCM, RSA-OAEP) — бәрі бір жерде.
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="pill">Қауіпсіздік: <b>Офлайн</b> (мәлімет серверге жіберілмейді)</div>
+        <button id="btnDemo" class="tiny ghost">🎬 Демо режим</button>
+        <button id="btnReset" class="tiny">♻️ Тазалау</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Main -->
+      <div class="card">
+        <div class="head">
+          <h2>1) Алгоритмді таңдаңыз</h2>
+          <div class="hint">Шифрлау → Дешифрлау → Нәтижені көшіру</div>
+        </div>
+        <div class="body">
+          <div class="row cols2">
+            <div>
+              <label for="algo">Шифрлау тәсілі</label>
+              <select id="algo">
+                <option value="caesar">Цезарь (классикалық)</option>
+                <option value="vigenere">Виженер (классикалық)</option>
+                <option value="base64">Base64 (кодтау)</option>
+                <option value="aesgcm">AES-GCM (симметриялық)</option>
+                <option value="rsa">RSA-OAEP (асимметриялық)</option>
+              </select>
+            </div>
+            <div>
+              <label for="mode">Әрекет</label>
+              <select id="mode">
+                <option value="encrypt">Шифрлау (Encrypt)</option>
+                <option value="decrypt">Кері шифрлау (Decrypt)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label for="inputText">Мәтін</label>
+              <textarea id="inputText" placeholder="Мұнда мәтін енгізіңіз... (Қазақ/орыс/ағылшын қолдайды)"></textarea>
+            </div>
+          </div>
+
+          <!-- Params dynamic -->
+          <div id="params"></div>
+
+          <div class="btnbar">
+            <button id="btnRun" class="primary">⚡ Орындау</button>
+            <button id="btnSwap" class="ghost">↔️ Енгізу/Нәтиже ауыстыру</button>
+            <button id="btnCopy" class="good">📋 Көшіру</button>
+            <button id="btnClearOut" class="danger">🧹 Нәтижені тазалау</button>
+          </div>
+
+          <div id="status" class="status"><span class="dot"></span><div id="statusText">Дайын. Алгоритмді таңдап, мәтін енгізіңіз.</div></div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <div>
+              <label for="outputText">Нәтиже</label>
+              <textarea id="outputText" class="mono" placeholder="Нәтиже осында шығады..." readonly></textarea>
+            </div>
+          </div>
+
+          <div class="kpi">
+            <div class="box">
+              <div class="v" id="kpiAlgo">—</div>
+              <div class="t">Таңдалған алгоритм</div>
+            </div>
+            <div class="box">
+              <div class="v" id="kpiTime">—</div>
+              <div class="t">Орындау уақыты</div>
+            </div>
+            <div class="box">
+              <div class="v" id="kpiSize">—</div>
+              <div class="t">Нәтиже көлемі</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side -->
+      <div class="card">
+        <div class="side-tabs" role="tablist">
+          <div class="tab active" data-panel="about">📚 Анықтама</div>
+          <div class="tab" data-panel="how">🧠 Қалай жұмыс істейді?</div>
+          
+        </div>
+
+        <div class="body">
+          <div id="about" class="panel active">
+            <div class="note" id="aboutText"></div>
+            <div class="hr"></div>
+            <div class="small">
+              <div class="badge"><b>Цезарь</b> — ауыстыру шифры</div>
+              <div class="badge"><b>Виженер</b> — көпалфавитті</div>
+              <div class="badge"><b>AES-GCM</b> — құпиялылық+тұтастық</div>
+              <div class="badge"><b>RSA-OAEP</b> — кілт алмасу/шағын дерек</div>
+              <div class="badge"><b>Base64</b> — шифр ЕМЕС</div>
+            </div>
+          </div>
+
+          <div id="how" class="panel">
+            <div class="note" id="howText"></div>
+            <div class="hr"></div>
+            <div class="warnbox">
+              ⚠️ Ескерту: Бұл оқу-демо құрал. Нақты жобада кілтті басқару, кілт сақтау, протокол және қауіп моделін дұрыс жобалау қажет.
+            </div>
+          </div>
+
+          <div id="tips" class="panel">
+            <div class="note">
+              <b>Демо 90 секунд:</b><br><br>
+              1) Цезарь: shift=3 → шифрлау → дешифрлау (көзге бірден көрінеді).<br>
+              2) AES-GCM: random key → encrypt (iv+tag) → decrypt (тұтастық тексеріледі).<br>
+              3) RSA-OAEP: кілт жұбын генерациялау → public key-мен шифрлау → private key-мен ашу.<br><br>
+              <b>Айтатын тезис:</b> “Классикалық әдістер оқу үшін, ал қазіргі криптографияда тұтастық (authentication) және кілт басқару шешуші.”
+            </div>
+            <div class="hr"></div>
+            <button id="btnFillDemo" class="tiny primary">✨ Демо мәтіндерді автомат толтыру</button>
+          </div>
+
+          <div class="footer">
+            © CryptoLab KZ — офлайн демонстрация
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+
+const $ = (id) => document.getElementById(id);
+
+function setStatus(type, msg){
+  const st = $("status");
+  st.classList.remove("ok","bad","warn");
+  if(type) st.classList.add(type);
+  $("statusText").textContent = msg;
+}
+function bytesToHuman(n){
+  if(!Number.isFinite(n)) return "—";
+  if(n < 1024) return `${n} B`;
+  const kb = n/1024;
+  if(kb < 1024) return `${kb.toFixed(1)} KB`;
+  const mb = kb/1024;
+  return `${mb.toFixed(1)} MB`;
+}
+function nowMs(){ return performance.now(); }
+function measure(fn){
+  const t0 = nowMs();
+  return Promise.resolve(fn()).then((res)=>{
+    const t1 = nowMs();
+    return {res, ms: (t1 - t0)};
+  });
+}
+
+function utf8ToBytes(str){ return new TextEncoder().encode(str); }
+function bytesToUtf8(buf){ return new TextDecoder().decode(buf); }
+
+function b64encodeBytes(bytes){
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+function b64decodeToBytes(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function safeB64(str){
+  return str.replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
+}
+function unsafeb64(str){
+  let s = str.replaceAll("-","+").replaceAll("_","/");
+  const pad = s.length % 4;
+  if(pad) s += "=".repeat(4-pad);
+  return s;
+}
+
+async function copyToClipboard(text){
+  await navigator.clipboard.writeText(text);
+}
+
+/* ===========================
+   Algorithms: Caesar / Vigenere / Base64
+=========================== */
+const ALPHABET = (() => {
+  // Extended: Latin uppercase/lowercase + Cyrillic + Kazakh letters
+  // We'll handle by shifting only Latin A-Z and a-z for Caesar.
+  // Vigenere will operate over Unicode letters using modular over 65535? (not good)
+  // Instead: Vigenere over Latin + Cyrillic + Kazakh combined alphabet.
+  const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const lower = "abcdefghijklmnopqrstuvwxyz";
+  const cyrUpper = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯӘҒҚҢӨҰҮҺІ";
+  const cyrLower = "абвгдеёжзийклмнопрстуфхцчшщъыьэюяәғқңөұүһі";
+  return {upper, lower, cyrUpper, cyrLower};
+})();
+
+function caesarShiftChar(ch, shift){
+  const {upper, lower, cyrUpper, cyrLower} = ALPHABET;
+  const idxU = upper.indexOf(ch);
+  if(idxU !== -1){
+    const n = upper.length;
+    return upper[(idxU + shift % n + n) % n];
+  }
+  const idxL = lower.indexOf(ch);
+  if(idxL !== -1){
+    const n = lower.length;
+    return lower[(idxL + shift % n + n) % n];
+  }
+  const idxCU = cyrUpper.indexOf(ch);
+  if(idxCU !== -1){
+    const n = cyrUpper.length;
+    return cyrUpper[(idxCU + shift % n + n) % n];
+  }
+  const idxCL = cyrLower.indexOf(ch);
+  if(idxCL !== -1){
+    const n = cyrLower.length;
+    return cyrLower[(idxCL + shift % n + n) % n];
+  }
+  return ch;
+}
+function caesarEncrypt(text, shift){
+  return Array.from(text).map(ch => caesarShiftChar(ch, shift)).join("");
+}
+function caesarDecrypt(text, shift){
+  return Array.from(text).map(ch => caesarShiftChar(ch, -shift)).join("");
+}
+
+function vigenereAlphabetForChar(ch){
+  const {upper, lower, cyrUpper, cyrLower} = ALPHABET;
+  if(upper.includes(ch)) return upper;
+  if(lower.includes(ch)) return lower;
+  if(cyrUpper.includes(ch)) return cyrUpper;
+  if(cyrLower.includes(ch)) return cyrLower;
+  return null;
+}
+function vigenereKeyStream(key){
+  // Keep only letters we can map; preserve as array of chars
+  const clean = Array.from(key).filter(ch => vigenereAlphabetForChar(ch));
+  return clean.length ? clean : ["A"];
+}
+function vigenereShiftFromKeyChar(keyChar, alphabet){
+  // Map keyChar into alphabet index (case matched by alphabet)
+  const idx = alphabet.indexOf(keyChar);
+  if(idx !== -1) return idx;
+  // if different case alphabet, try to map by converting
+  const tryIdx = alphabet.indexOf(keyChar.toUpperCase?.() ?? keyChar);
+  if(tryIdx !== -1) return tryIdx;
+  return 0;
+}
+function vigenereEncrypt(text, key){
+  const ks = vigenereKeyStream(key);
+  let j = 0;
+  const out = Array.from(text).map(ch => {
+    const alpha = vigenereAlphabetForChar(ch);
+    if(!alpha) return ch;
+    const kch = ks[j % ks.length];
+    const shift = vigenereShiftFromKeyChar(kch, alpha);
+    const idx = alpha.indexOf(ch);
+    j++;
+    return alpha[(idx + shift) % alpha.length];
+  });
+  return out.join("");
+}
+function vigenereDecrypt(text, key){
+  const ks = vigenereKeyStream(key);
+  let j = 0;
+  const out = Array.from(text).map(ch => {
+    const alpha = vigenereAlphabetForChar(ch);
+    if(!alpha) return ch;
+    const kch = ks[j % ks.length];
+    const shift = vigenereShiftFromKeyChar(kch, alpha);
+    const idx = alpha.indexOf(ch);
+    j++;
+    return alpha[(idx - shift + alpha.length) % alpha.length];
+  });
+  return out.join("");
+}
+
+function base64Encode(text){
+  const bytes = utf8ToBytes(text);
+  return btoa(String.fromCharCode(...bytes));
+}
+function base64Decode(b64){
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return bytesToUtf8(bytes);
+}
+
+/* ===========================
+   WebCrypto: AES-GCM, RSA-OAEP
+=========================== */
+
+async function aesImportKeyFromPassphrase(pass){
+  // Derive AES key from passphrase using PBKDF2 (for demo). Salt is embedded in payload.
+  // In production: handle salt properly, store/transfer it.
+  const passKey = await crypto.subtle.importKey(
+    "raw", utf8ToBytes(pass), "PBKDF2", false, ["deriveKey"]
+  );
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const aesKey = await crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt, iterations: 120000, hash:"SHA-256"},
+    passKey,
+    {name:"AES-GCM", length: 256},
+    true,
+    ["encrypt","decrypt"]
+  );
+  return {aesKey, salt};
+}
+
+async function aesEncryptGCM(plainText, passphrase){
+  const {aesKey, salt} = await aesImportKeyFromPassphrase(passphrase);
+  const iv = crypto.getRandomValues(new Uint8Array(12)); // recommended length for GCM
+  const ctBuf = await crypto.subtle.encrypt(
+    {name:"AES-GCM", iv},
+    aesKey,
+    utf8ToBytes(plainText)
+  );
+  // Pack payload as JSON with base64url pieces
+  const payload = {
+    v: 1,
+    alg: "AES-GCM+PBKDF2-SHA256",
+    iter: 120000,
+    salt: safeB64(b64encodeBytes(salt)),
+    iv: safeB64(b64encodeBytes(iv)),
+    ct: safeB64(b64encodeBytes(new Uint8Array(ctBuf)))
+  };
+  return JSON.stringify(payload);
+}
+
+async function aesDecryptGCM(payloadJson, passphrase){
+  let payload;
+  try{ payload = JSON.parse(payloadJson); } catch(e){
+    throw new Error("AES payload JSON форматы дұрыс емес.");
+  }
+  if(!payload || payload.alg !== "AES-GCM+PBKDF2-SHA256"){
+    throw new Error("AES payload алгоритмі танылмады.");
+  }
+  const salt = b64decodeToBytes(unsafeb64(payload.salt));
+  const iv = b64decodeToBytes(unsafeb64(payload.iv));
+  const ct = b64decodeToBytes(unsafeb64(payload.ct));
+
+  const passKey = await crypto.subtle.importKey(
+    "raw", utf8ToBytes(passphrase), "PBKDF2", false, ["deriveKey"]
+  );
+  const aesKey = await crypto.subtle.deriveKey(
+    {name:"PBKDF2", salt, iterations: payload.iter || 120000, hash:"SHA-256"},
+    passKey,
+    {name:"AES-GCM", length: 256},
+    false,
+    ["decrypt"]
+  );
+  const ptBuf = await crypto.subtle.decrypt(
+    {name:"AES-GCM", iv},
+    aesKey,
+    ct
+  );
+  return bytesToUtf8(new Uint8Array(ptBuf));
+}
+
+async function rsaGenerateKeyPair(){
+  return crypto.subtle.generateKey(
+    {
+      name: "RSA-OAEP",
+      modulusLength: 2048,
+      publicExponent: new Uint8Array([1,0,1]),
+      hash: "SHA-256"
+    },
+    true,
+    ["encrypt","decrypt"]
+  );
+}
+async function rsaExportKey(key, type){
+  const fmt = (type === "public") ? "spki" : "pkcs8";
+  const buf = await crypto.subtle.exportKey(fmt, key);
+  const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+  const pemBody = b64.match(/.{1,64}/g).join("\n");
+  const head = (type === "public") ? "PUBLIC KEY" : "PRIVATE KEY";
+  return `-----BEGIN ${head}-----\n${pemBody}\n-----END ${head}-----`;
+}
+function pemToArrayBuffer(pem){
+  const b64 = pem.replace(/-----BEGIN [^-]+-----/g,"")
+                 .replace(/-----END [^-]+-----/g,"")
+                 .replace(/\s+/g,"");
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+  return bytes.buffer;
+}
+async function rsaImportPublic(pem){
+  return crypto.subtle.importKey(
+    "spki",
+    pemToArrayBuffer(pem),
+    {name:"RSA-OAEP", hash:"SHA-256"},
+    true,
+    ["encrypt"]
+  );
+}
+async function rsaImportPrivate(pem){
+  return crypto.subtle.importKey(
+    "pkcs8",
+    pemToArrayBuffer(pem),
+    {name:"RSA-OAEP", hash:"SHA-256"},
+    true,
+    ["decrypt"]
+  );
+}
+async function rsaEncrypt(plainText, publicPem){
+  const pub = await rsaImportPublic(publicPem);
+  const ctBuf = await crypto.subtle.encrypt({name:"RSA-OAEP"}, pub, utf8ToBytes(plainText));
+  return safeB64(btoa(String.fromCharCode(...new Uint8Array(ctBuf))));
+}
+async function rsaDecrypt(cipherB64Url, privatePem){
+  const priv = await rsaImportPrivate(privatePem);
+  const bytes = b64decodeToBytes(unsafeb64(cipherB64Url));
+  const ptBuf = await crypto.subtle.decrypt({name:"RSA-OAEP"}, priv, bytes);
+  return bytesToUtf8(new Uint8Array(ptBuf));
+}
+
+/* ===========================
+   UI dynamic params
+=========================== */
+const state = {
+  rsaKeys: null, // {publicPem, privatePem}
+};
+
+function renderParams(){
+  const algo = $("algo").value;
+  const mode = $("mode").value;
+  const wrap = $("params");
+  wrap.innerHTML = "";
+
+  if(algo === "caesar"){
+    wrap.innerHTML = `
+      <div class="row cols2">
+        <div>
+          <label for="shift">Shift (ығысу саны)</label>
+          <input id="shift" type="number" min="-200" max="200" value="3" />
+        </div>
+        <div>
+          <label>Кеңес</label>
+          <div class="note">Цезарь — әріптерді белгілі бір мөлшерге жылжыту. Оқу үшін жақсы, қазіргі қауіпсіздікке жарамайды.</div>
+        </div>
+      </div>
+    `;
+  }
+
+  if(algo === "vigenere"){
+    wrap.innerHTML = `
+      <div class="row cols2">
+        <div>
+          <label for="vigKey">Кілт (сөз/фраза)</label>
+          <input id="vigKey" class="mono" placeholder="мысалы: QAZAQ немесе құпия" value="QAZAQ" />
+        </div>
+        <div class="btnbar" style="align-items:end; margin-top:22px">
+          <button id="btnRandKey" class="tiny">🎲 Random key</button>
+          <button id="btnKeyFromText" class="tiny ghost">🧩 Мәтіннен кілт жасау</button>
+        </div>
+      </div>
+      <div class="note">Виженер — көпалфавитті шифр. Кілт әлсіз болса, шабуылға осал. Дегенмен принциптерді түсіндіруге өте ыңғайлы.</div>
+    `;
+    setTimeout(()=>{
+      $("btnRandKey").onclick = () => {
+        const words = ["QORGANYS","QUPIYA","ALMATY","KZCRYPT","SECURE","KONF2026","KAZAQ"];
+        $("vigKey").value = words[Math.floor(Math.random()*words.length)] + "-" + Math.floor(100+Math.random()*900);
+        setStatus("ok","Random кілт дайын.");
+      };
+      $("btnKeyFromText").onclick = () => {
+        const t = $("inputText").value || "demo";
+        const short = Array.from(t).filter(ch=>/[A-Za-zӘәҒғҚқҢңӨөҰұҮүҺһІіА-Яа-я]/.test(ch)).join("").slice(0,12) || "QAZAQ";
+        $("vigKey").value = short;
+        setStatus("ok","Мәтіннен қысқа кілт жасалды.");
+      };
+    },0);
+  }
+
+  if(algo === "base64"){
+    wrap.innerHTML = `
+      <div class="note">
+        Base64 — <b>шифр емес</b>. Бұл — деректі мәтіндік форматқа айналдыратын кодтау.
+        Сол себепті “Decrypt” кезінде біз тек Base64-тен кері декодтаймыз.
+      </div>
+    `;
+  }
+
+  if(algo === "aesgcm"){
+    wrap.innerHTML = `
+      <div class="row cols2">
+        <div>
+          <label for="aesPass">Құпия сөз (Passphrase)</label>
+          <input id="aesPass" class="mono" placeholder="кемі 8 таңба" value="Qupiya-2026!" />
+        </div>
+        <div class="btnbar" style="align-items:end; margin-top:22px">
+          <button id="btnRandPass" class="tiny">🎲 Random pass</button>
+          <button id="btnShowFormat" class="tiny ghost">ℹ️ Payload форматы</button>
+        </div>
+      </div>
+      <div class="note">
+        AES-GCM — қазіргі симметриялық шифрлау. Мұнда құпиялылықпен бірге тұтастық та тексеріледі (auth tag).
+        Бұл демо нұсқада кілт <span class="mono">PBKDF2</span> арқылы passphrase-тен туындатылады.
+      </div>
+    `;
+    setTimeout(()=>{
+      $("btnRandPass").onclick = () => {
+        const p = "KZ-" + Math.random().toString(16).slice(2,10) + "!" + Math.floor(10+Math.random()*90);
+        $("aesPass").value = p;
+        setStatus("ok","Random passphrase дайын.");
+      };
+      $("btnShowFormat").onclick = () => {
+        $("outputText").value = JSON.stringify({
+          v:1, alg:"AES-GCM+PBKDF2-SHA256", iter:120000, salt:"...", iv:"...", ct:"..."
+        }, null, 2);
+        setStatus("warn","AES шифрмәтін JSON payload түрінде сақталады (salt/iv/ct).");
+      };
+    },0);
+  }
+
+  if(algo === "rsa"){
+    wrap.innerHTML = `
+      <div class="row">
+        <div class="btnbar">
+          <button id="btnGenRSA" class="tiny primary">🔑 RSA кілт жұбын генерациялау</button>
+          <button id="btnExportPub" class="tiny">📤 Public key көру</button>
+          <button id="btnExportPriv" class="tiny danger">⚠️ Private key көру</button>
+        </div>
+        <div class="note">
+          RSA-OAEP — асимметриялық шифрлау. Нақты жүйелерде RSA көбіне
+          <b>шағын деректі</b> немесе <b>сеанстық кілтті</b> (AES key) шифрлауға қолданылады.
+          Бұл демода мәтін ұзындығы тым үлкен болса, RSA шектелуі мүмкін.
+        </div>
+      </div>
+      <div class="row cols2">
+        <div>
+          <label for="rsaPub">Public key (PEM)</label>
+          <textarea id="rsaPub" class="mono" placeholder="Алдымен кілт генерациялаңыз..." style="min-height:120px"></textarea>
+        </div>
+        <div>
+          <label for="rsaPriv">Private key (PEM)</label>
+          <textarea id="rsaPriv" class="mono" placeholder="Private key сақтаңыз. Бұл жерде демо үшін ғана." style="min-height:120px"></textarea>
+        </div>
+      </div>
+    `;
+
+    setTimeout(()=>{
+      $("btnGenRSA").onclick = async () => {
+        try{
+          setStatus("warn","RSA кілттері генерациялануда...");
+          const {res, ms} = await measure(async()=>{
+            const kp = await rsaGenerateKeyPair();
+            const publicPem = await rsaExportKey(kp.publicKey, "public");
+            const privatePem = await rsaExportKey(kp.privateKey, "private");
+            state.rsaKeys = {publicPem, privatePem};
+            return state.rsaKeys;
+          });
+          $("rsaPub").value = res.publicPem;
+          $("rsaPriv").value = res.privatePem;
+          setStatus("ok",`RSA кілт жұбы дайын. (${ms.toFixed(0)} ms)`);
+        }catch(e){
+          setStatus("bad","RSA кілт генерациясында қате: " + e.message);
+        }
+      };
+      $("btnExportPub").onclick = () => {
+        if(!state.rsaKeys){ setStatus("bad","Алдымен RSA кілт генерациялаңыз."); return; }
+        $("outputText").value = state.rsaKeys.publicPem;
+        setStatus("ok","Public key нәтиже өрісіне шығарылды.");
+      };
+      $("btnExportPriv").onclick = () => {
+        if(!state.rsaKeys){ setStatus("bad","Алдымен RSA кілт генерациялаңыз."); return; }
+        $("outputText").value = state.rsaKeys.privatePem;
+        setStatus("warn","Private key нәтиже өрісіне шығарылды (демо). Нақты жүйеде бұлай көрсетпейді!");
+      };
+    },0);
+  }
+
+  updateSideText();
+  $("kpiAlgo").textContent = algoLabel(algo);
+}
+
+function algoLabel(algo){
+  return ({
+    caesar:"Caesar",
+    vigenere:"Vigenère",
+    base64:"Base64",
+    aesgcm:"AES-GCM",
+    rsa:"RSA-OAEP"
+  })[algo] || algo;
+}
+
+function updateSideText(){
+  const algo = $("algo").value;
+
+  const about = {
+    caesar:
+`<b>Цезарь (классикалық)</b><br>
+Әр әріп әліпбиде белгілі бір <b>shift</b> мөлшеріне жылжиды. Түсінікті әрі жылдам, бірақ қазіргі стандарттар бойынша қауіпсіз емес.`,
+    vigenere:
+`<b>Виженер (классикалық)</b><br>
+Кілт сөз бойынша әр әріп әртүрлі мөлшерге жылжиды (көпалфавитті). Кілт әлсіз болса, шабуылға осал. Дегенмен крипто-ойлауды үйретуге өте пайдалы.`,
+    base64:
+`<b>Base64 (кодтау)</b><br>
+Бұл шифр емес. Мақсаты — бинар деректі мәтінге ыңғайлы форматқа айналдыру. Құпиялылық бермейді.`,
+    aesgcm:
+`<b>AES-GCM (заманауи симметриялық)</b><br>
+AES құпиялылық береді, ал GCM режимі тұтастықты да тексереді (аутентификация). Бұл демо WebCrypto арқылы орындалады.`,
+    rsa:
+`<b>RSA-OAEP (заманауи асимметриялық)</b><br>
+Public key арқылы шифрлап, private key арқылы ашуға болады. Практикада көбіне сеанстық AES кілтін қорғау үшін қолданылады.`
+  };
+
+  const how = {
+    caesar:
+`<b>Формула:</b> C = (P + k) mod N<br>
+Мұнда P — бастапқы әріп индексі, k — shift, N — әліпби ұзындығы.<br><br>
+<b>Демо идея:</b> shift=3 қойып, шифрлау/дешифрлау айырмасын бірден көрсетесің.`,
+    vigenere:
+`<b>Принцип:</b> әр таңбаның ығысуы кілттің сәйкес таңбасына тәуелді.<br>
+Cᵢ = (Pᵢ + Kᵢ) mod N<br><br>
+<b>Маңызды:</b> кілт қайталанса — статистикалық шабуылдарға жол ашылады.`,
+    base64:
+`<b>Принцип:</b> байттар 24-биттік блокқа жиналып, 6-биттен символға мапталады.<br>
+Құпиялылық бермейді, тек тасымалдауға ыңғайлы.`,
+    aesgcm:
+`<b>Бұл жерде не болады?</b><br>
+1) Passphrase → PBKDF2 арқылы 256-бит AES кілті туындайды (salt + iterations).<br>
+2) IV (nonce) генерацияланады.<br>
+3) AES-GCM шифрлайды: нәтижеде <b>ciphertext + auth tag</b> пайда болады.<br><br>
+<b>Нәтиже JSON payload</b> түрінде: salt, iv, ct сақталады.`,
+    rsa:
+`<b>Бұл жерде не болады?</b><br>
+1) 2048-бит RSA кілт жұбы генерацияланады.<br>
+2) OAEP padding (SHA-256) қолданылады — бұл қауіпсізірек схема.<br>
+3) Public key → Encrypt, Private key → Decrypt.<br><br>
+<b>Шектеу:</b> RSA үлкен мәтінге арналмаған (осы — жақсы ғылыми ескерту).`
+  };
+
+  $("aboutText").innerHTML = about[algo] || "";
+  $("howText").innerHTML = how[algo] || "";
+}
+
+/* ===========================
+   Run
+=========================== */
+async function run(){
+  const algo = $("algo").value;
+  const mode = $("mode").value;
+  const input = $("inputText").value;
+
+  if(!input.trim()){
+    setStatus("warn","Мәтін бос. Алдымен мәтін енгізіңіз.");
+    return;
+  }
+
+  try{
+    setStatus("warn","Орындау жүріп жатыр...");
+    const {res, ms} = await measure(async()=>{
+      if(algo === "caesar"){
+        const shift = parseInt($("shift").value || "0",10) || 0;
+        return (mode === "encrypt")
+          ? caesarEncrypt(input, shift)
+          : caesarDecrypt(input, shift);
+      }
+      if(algo === "vigenere"){
+        const key = $("vigKey").value || "QAZAQ";
+        return (mode === "encrypt")
+          ? vigenereEncrypt(input, key)
+          : vigenereDecrypt(input, key);
+      }
+      if(algo === "base64"){
+        return (mode === "encrypt")
+          ? base64Encode(input)
+          : base64Decode(input.trim());
+      }
+      if(algo === "aesgcm"){
+        const pass = $("aesPass").value || "";
+        if(pass.length < 8) throw new Error("Passphrase кемі 8 таңба болсын.");
+        return (mode === "encrypt")
+          ? await aesEncryptGCM(input, pass)
+          : await aesDecryptGCM(input, pass);
+      }
+      if(algo === "rsa"){
+        const pub = $("rsaPub").value.trim();
+        const priv = $("rsaPriv").value.trim();
+        if(mode === "encrypt"){
+          if(!pub) throw new Error("Public key қажет (RSA кілт генерациялаңыз немесе енгізіңіз).");
+          // RSA size limitation: roughly (modulusBytes - 2*hLen - 2) for OAEP
+          // For 2048-bit and SHA-256 => 256 - 2*32 - 2 = 190 bytes (approx)
+          const bytesLen = utf8ToBytes(input).length;
+          if(bytesLen > 180){
+            throw new Error("RSA үшін мәтін тым ұзын. Қысқа мәтін қолданыңыз немесе RSA арқылы AES кілтін ғана шифрлау керек (гибридті әдіс).");
+          }
+          return await rsaEncrypt(input, pub);
+        } else {
+          if(!priv) throw new Error("Private key қажет (RSA кілт генерациялаңыз немесе енгізіңіз).");
+          return await rsaDecrypt(input.trim(), priv);
+        }
+      }
+      throw new Error("Белгісіз алгоритм.");
+    });
+
+    $("outputText").value = res;
+    $("kpiTime").textContent = `${ms.toFixed(0)} ms`;
+    $("kpiSize").textContent = bytesToHuman(utf8ToBytes(res).length);
+    setStatus("ok","Дайын ✅ Нәтиже шығарылды.");
+  }catch(e){
+    $("kpiTime").textContent = "—";
+    $("kpiSize").textContent = "—";
+    setStatus("bad", e.message || "Қате шықты.");
+  }
+}
+
+/* ===========================
+   UI events
+=========================== */
+$("algo").addEventListener("change", renderParams);
+$("mode").addEventListener("change", () => setStatus("", "Режим өзгерді. Орындауға дайын."));
+$("btnRun").addEventListener("click", run);
+
+$("btnCopy").addEventListener("click", async()=>{
+  const t = $("outputText").value;
+  if(!t){ setStatus("warn","Көшіруге ештеңе жоқ."); return; }
+  try{
+    await copyToClipboard(t);
+    setStatus("ok","Көшірілді ✅");
+  }catch(e){
+    setStatus("bad","Көшіру мүмкін болмады. Браузер рұқсат бермеді.");
+  }
+});
+
+$("btnClearOut").addEventListener("click", ()=>{
+  $("outputText").value = "";
+  $("kpiTime").textContent = "—";
+  $("kpiSize").textContent = "—";
+  setStatus("", "Нәтиже тазаланды.");
+});
+
+$("btnSwap").addEventListener("click", ()=>{
+  const a = $("inputText").value;
+  const b = $("outputText").value;
+  $("inputText").value = b;
+  $("outputText").value = a;
+  setStatus("ok","Орындары ауыстырылды. Енді кері операция жасап көріңіз.");
+});
+
+$("btnReset").addEventListener("click", ()=>{
+  $("inputText").value = "";
+  $("outputText").value = "";
+  $("mode").value = "encrypt";
+  $("algo").value = "caesar";
+  state.rsaKeys = null;
+  renderParams();
+  $("kpiTime").textContent = "—";
+  $("kpiSize").textContent = "—";
+  setStatus("", "Барлығы бастапқы күйге келді.");
+});
+
+document.querySelectorAll(".tab").forEach(t=>{
+  t.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+    t.classList.add("active");
+    const p = t.dataset.panel;
+    document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+    $(p).classList.add("active");
+  });
+});
+
+$("btnDemo").addEventListener("click", ()=>{
+  $("inputText").value =
+`ҚАЗАҚСТАН • CryptoLab демо
+Мақсат: мәтінді шифрлау және кері ашу
+Сенім: тұтастық (AES-GCM) маңызды!`;
+  $("algo").value = "aesgcm";
+  $("mode").value = "encrypt";
+  renderParams();
+  setStatus("ok","Демо режим қосылды. Енді “Орындау” басып көр.");
+});
+
+$("btnFillDemo").addEventListener("click", ()=>{
+  $("inputText").value = "Almaty-2026: Бұл демо мәтін. Құпия ақпаратты қорғау маңызды!";
+  $("algo").value = "caesar";
+  $("mode").value = "encrypt";
+  renderParams();
+  setStatus("ok","Демо мәтін толтырылды. Caesar арқылы баста.");
+});
+
+/* Init */
+renderParams();
+</script>
+</body>
+</html>
